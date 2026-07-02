@@ -1,0 +1,206 @@
+<view class="page-shell home-page">
+  <view class="app-bar">
+    <view class="brand-row">
+      <button class="icon-button" aria-label="菜单">≡</button>
+      <text class="brand-title">Vitality</text>
+    </view>
+    <view class="avatar" aria-label="个人头像">V</view>
+  </view>
+
+  <view class="hero-copy">
+    <text class="page-title">首页-月度概览</text>
+    <text class="page-subtitle">{{monthLabel}} Activity Review</text>
+  </view>
+
+  <view class="summary-grid">
+    <view class="summary-card">
+      <text class="summary-value">{{monthSummary.totalWorkouts}}</text>
+      <text class="summary-label">Workouts</text>
+    </view>
+    <view class="summary-card">
+      <text class="summary-value">{{monthSummary.totalMinutes}}</text>
+      <text class="summary-label">Minutes</text>
+    </view>
+    <view class="summary-card">
+      <text class="summary-value summary-favorite">{{monthSummary.favoriteCategoryName}}</text>
+      <text class="summary-label">Favorite</text>
+    </view>
+  </view>
+
+  <view class="view-tabs">
+    <button
+      wx:for="{{viewModes}}"
+      wx:key="id"
+      class="view-tab {{viewMode === item.id ? 'active' : ''}}"
+      data-mode="{{item.id}}"
+      bindtap="onChangeView"
+    >
+      {{item.label}}
+    </button>
+  </view>
+
+  <view class="insight-card">
+    <view>
+      <text class="insight-title">{{viewInsight.title}}</text>
+      <text class="insight-desc">{{viewInsight.description}}</text>
+    </view>
+    <text class="insight-pill">{{monthSummary.activeDays}} 天活跃</text>
+  </view>
+
+  <view wx:if="{{viewMode === 'day'}}" class="main-view day-view">
+    <view class="view-card">
+      <view class="view-card-header">
+        <view>
+          <text class="view-title">{{dayView.title}}</text>
+          <text class="view-subtitle">{{dayView.totalWorkouts}} 次 · {{dayView.totalMinutes}} 分钟</text>
+        </view>
+      </view>
+      <view wx:if="{{dayView.records.length}}" class="day-timeline">
+        <view wx:for="{{dayView.slots}}" wx:key="id" class="timeline-row">
+          <text class="timeline-time">{{item.label}}</text>
+          <view class="timeline-card">
+            <view class="record-icon" style="background: {{item.color}};">{{item.iconLabel}}</view>
+            <view class="record-main">
+              <text class="record-name">{{item.categoryName}}</text>
+              <text class="record-meta">{{item.timeRange}}</text>
+            </view>
+            <text class="record-duration">{{item.durationMinutes}}min</text>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-state">
+        <text>{{dayView.emptyText}}</text>
+        <button bindtap="goLog">去打卡</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{viewMode === 'week'}}" class="main-view week-view">
+    <view class="view-card">
+      <view class="view-card-header">
+        <view>
+          <text class="view-title">{{weekView.title}}</text>
+          <text class="view-subtitle">{{weekView.rangeLabel}}</text>
+        </view>
+        <text class="metric-pill">{{weekView.totalWorkouts}} 次 / {{weekView.totalMinutes}} 分钟</text>
+      </view>
+      <view class="week-strip">
+        <button
+          wx:for="{{weekView.days}}"
+          wx:key="dateKey"
+          class="week-day {{item.isSelected ? 'is-selected' : ''}} {{item.intensityClass}}"
+          data-date="{{item.dateKey}}"
+          bindtap="onSelectDate"
+        >
+          <text class="week-label">周{{item.dayLabel}}</text>
+          <text class="week-number">{{item.dayNumber}}</text>
+          <text wx:if="{{item.recordCount}}" class="workout-dot">{{item.iconLabel}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:elif="{{viewMode === 'year'}}" class="main-view year-view">
+    <view class="view-card">
+      <view class="view-card-header">
+        <view>
+          <text class="view-title">{{yearView.title}}</text>
+          <text class="view-subtitle">最爱 {{yearView.favoriteCategoryName}} · 连续 {{yearView.longestStreak}} 天</text>
+        </view>
+        <text class="metric-pill">{{yearView.totalMinutes}} 分钟</text>
+      </view>
+      <view class="year-heat">
+        <view wx:for="{{yearView.months}}" wx:key="monthIndex" class="year-month {{item.intensityClass}}">
+          <text class="year-label">{{item.label}}</text>
+          <text class="year-count">{{item.recordCount}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="main-view month-view calendar-card">
+    <view class="month-nav">
+      <button class="month-button" bindtap="onPrevMonth">‹</button>
+      <text class="month-title">{{monthLabel}}</text>
+      <button class="month-button" bindtap="onNextMonth">›</button>
+    </view>
+
+    <view class="weekday-row">
+      <text>MO</text>
+      <text>TU</text>
+      <text>WE</text>
+      <text>TH</text>
+      <text>FR</text>
+      <text>SA</text>
+      <text>SU</text>
+    </view>
+
+    <view class="calendar-grid">
+      <view wx:for="{{monthView.weeks}}" wx:for-item="week" wx:key="index" class="calendar-row">
+        <button
+          wx:for="{{week}}"
+          wx:key="dateKey"
+          class="calendar-cell {{item.inMonth ? '' : 'is-muted'}} {{item.isToday ? 'is-today' : ''}} {{item.isSelected ? 'is-selected' : ''}} {{item.intensityClass}} {{item.stackClass}}"
+          data-date="{{item.dateKey}}"
+          bindtap="onSelectDate"
+        >
+          <text class="day-number">{{item.dayNumber}}</text>
+          <view wx:if="{{item.stackClass}}" class="calendar-stack">
+            <view class="calendar-stack-layer layer-one"></view>
+            <view class="calendar-stack-layer layer-two"></view>
+          </view>
+          <text wx:if="{{item.recordCount}}" class="workout-dot {{item.isIconOverride ? 'is-manual' : ''}}">{{item.iconLabel}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view class="selected-day">
+    <view class="section-heading">
+      <text>{{selectedDateLabel}}记录</text>
+      <text>{{selectedDayRecords.length}} 次</text>
+    </view>
+
+    <view wx:if="{{selectedDayRecords.length}}" class="record-list">
+      <view wx:for="{{selectedDayRecords}}" wx:key="id" class="record-row {{item.isRepresentativeIcon ? 'is-representative' : ''}}">
+        <button
+          wx:if="{{item.canChooseRepresentativeIcon}}"
+          class="record-icon-wrap record-icon-button set-representative-icon"
+          data-id="{{item.id}}"
+          data-date="{{item.dateKey}}"
+          bindtap="onChooseRepresentativeIcon"
+          aria-label="选择这个图标"
+        >
+          <view class="record-icon" style="background: {{item.color}};">{{item.iconLabel}}</view>
+        </button>
+        <view wx:else class="record-icon-wrap {{showRepresentativeActions && item.isRepresentativeIcon ? 'is-representative-icon' : ''}}">
+          <view class="record-icon" style="background: {{item.color}};">{{item.iconLabel}}</view>
+          <text wx:if="{{showRepresentativeActions && item.isRepresentativeIcon}}" class="representative-check">✓</text>
+        </view>
+        <view class="record-main">
+          <text class="record-name">{{item.categoryName}}</text>
+          <text class="record-meta">{{item.timeRange}}</text>
+        </view>
+        <view class="record-trailing">
+          <text class="record-duration">{{item.durationMinutes}}min</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="empty-state">
+      <text>这一天还没有运动记录</text>
+      <button bindtap="goLog">去打卡</button>
+    </view>
+  </view>
+
+  <view class="bottom-nav">
+    <button class="bottom-nav-item active">
+      <text class="bottom-nav-mark">H</text>
+      <text>首页</text>
+    </button>
+    <button class="bottom-nav-item" bindtap="goLog">
+      <text class="bottom-nav-mark">+</text>
+      <text>打卡</text>
+    </button>
+  </view>
+</view>

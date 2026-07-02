@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/log/log"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f7f9fb",
+    "navigationBarTitleText": "Vitality",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f7f9fb",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

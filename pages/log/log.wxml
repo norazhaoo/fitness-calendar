@@ -1,0 +1,120 @@
+<view class="page-shell log-page">
+  <view class="app-bar">
+    <view class="brand-row">
+      <button class="icon-button" bindtap="goHome">‹</button>
+      <text class="brand-title">Log</text>
+    </view>
+    <view class="avatar">V</view>
+  </view>
+
+  <view class="log-hero">
+    <text class="page-title">运动打卡</text>
+    <text class="page-subtitle">{{selectedDateLabel}} · 手动记录训练细节</text>
+  </view>
+
+  <view class="category-card">
+    <view class="section-heading">
+      <text>选择运动</text>
+      <text>{{activeCategoryId === 'other' ? '自定义' : '预设'}}</text>
+    </view>
+    <view class="category-grid">
+      <button
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="category-chip {{activeCategoryId === item.id ? 'active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectCategory"
+      >
+        <text class="chip-mark" style="background: {{item.color}};">{{item.iconLabel}}</text>
+        <text>{{item.name}}</text>
+      </button>
+    </view>
+    <input
+      wx:if="{{activeCategoryId === 'other'}}"
+      class="custom-input"
+      value="{{customCategoryName}}"
+      placeholder="输入自定义运动"
+      bindinput="onCustomCategoryInput"
+    />
+  </view>
+
+  <view class="checkin-form">
+    <view class="form-row">
+      <text class="field-label">日期</text>
+      <picker mode="date" value="{{selectedDateKey}}" bindchange="onDateChange">
+        <view class="field-control">{{selectedDateKey}}</view>
+      </picker>
+    </view>
+
+    <view class="time-fields">
+      <view class="form-row compact start-time">
+        <text class="field-label">开始</text>
+        <picker mode="time" value="{{startTimeValue}}" bindchange="onStartTimeChange">
+          <view class="field-control">{{startTimeValue}}</view>
+        </picker>
+      </view>
+      <view class="form-row compact end-time">
+        <text class="field-label">结束</text>
+        <picker mode="time" value="{{endTimeValue}}" bindchange="onEndTimeChange">
+          <view class="field-control">{{endTimeValue}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="form-row duration-input">
+      <text class="field-label">时长</text>
+      <input
+        type="number"
+        value="{{durationMinutes}}"
+        placeholder="分钟"
+        bindinput="onDurationInput"
+      />
+      <text class="field-unit">分钟</text>
+    </view>
+
+    <view class="form-row note-input multiline">
+      <text class="field-label">备注</text>
+      <textarea value="{{note}}" placeholder="状态、路线、强度..." bindinput="onNoteInput" />
+    </view>
+
+    <button class="save-checkin" bindtap="onSaveCheckin">
+      {{editingRecordId ? '更新打卡' : '保存打卡'}}
+    </button>
+  </view>
+
+  <view class="today-records">
+    <view class="section-heading">
+      <text>当天记录</text>
+      <text>{{todayRecords.length}} 次</text>
+    </view>
+
+    <view wx:if="{{todayRecords.length}}" class="record-list">
+      <view wx:for="{{todayRecords}}" wx:key="id" class="record-row">
+        <button class="record-tap" data-id="{{item.id}}" bindtap="onEditRecord">
+          <view class="record-icon" style="background: {{item.color}};">{{item.iconLabel}}</view>
+          <view class="record-main">
+            <text class="record-name">{{item.categoryName}}</text>
+            <text class="record-meta">{{item.timeRange}}</text>
+          </view>
+          <text class="record-duration">{{item.durationMinutes}}min</text>
+        </button>
+        <button class="delete-record" data-id="{{item.id}}" bindtap="onDeleteRecord">删</button>
+      </view>
+    </view>
+
+    <view wx:else class="empty-state">
+      <text>这一天还没有记录，保存一次运动开始积累月历。</text>
+    </view>
+  </view>
+
+  <view class="bottom-nav">
+    <button class="bottom-nav-item" bindtap="goHome">
+      <text class="bottom-nav-mark">H</text>
+      <text>首页</text>
+    </button>
+    <button class="bottom-nav-item active">
+      <text class="bottom-nav-mark">+</text>
+      <text>打卡</text>
+    </button>
+  </view>
+</view>

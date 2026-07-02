@@ -1,0 +1,140 @@
+page {
+  min-height: 100%;
+  background: #f7f9fb;
+  color: #191c1e;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 28rpx;
+}
+
+view,
+text,
+button,
+input,
+textarea {
+  box-sizing: border-box;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+  background: transparent;
+}
+
+button::after {
+  border: 0;
+}
+
+.page-shell {
+  min-height: 100vh;
+  padding: 0 32rpx 176rpx;
+  background: #f7f9fb;
+}
+
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 96rpx;
+  margin: 0 -32rpx;
+  padding: 0 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f7f9fb;
+  box-shadow: 0 8rpx 24rpx rgba(76, 91, 113, 0.08);
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.icon-button {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4c5b71;
+  background: #f2f4f6;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.brand-title {
+  color: #4c5b71;
+  font-size: 44rpx;
+  line-height: 56rpx;
+  font-weight: 800;
+}
+
+.avatar {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #c4c6cd;
+  background: #d2e1f7;
+  color: #38485d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  height: 128rpx;
+  padding: 14rpx 48rpx calc(14rpx + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 28rpx;
+  background: rgba(247, 249, 251, 0.96);
+  border-top: 1rpx solid rgba(196, 198, 205, 0.55);
+  box-shadow: 0 -8rpx 24rpx rgba(76, 91, 113, 0.08);
+}
+
+.bottom-nav-item {
+  min-width: 160rpx;
+  min-height: 80rpx;
+  border-radius: 24rpx;
+  padding: 10rpx 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  color: #44474c;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.bottom-nav-item.active {
+  color: #39485a;
+  background: #d2e1f7;
+}
+
+.bottom-nav-mark {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e0e3e5;
+  color: #4c5b71;
+  font-size: 20rpx;
+  font-weight: 900;
+}
+
+.bottom-nav-item.active .bottom-nav-mark {
+  background: #4c5b71;
+  color: #ffffff;
+}
