@@ -1,10 +1,9 @@
 <view class="page-shell log-page">
-  <view class="app-bar">
+  <view class="app-bar" style="{{navBarStyle}}">
     <view class="brand-row">
       <button class="icon-button" bindtap="goHome">‹</button>
       <text class="brand-title">Log</text>
     </view>
-    <view class="avatar">V</view>
   </view>
 
   <view class="log-hero">
@@ -25,7 +24,10 @@
         data-id="{{item.id}}"
         bindtap="onSelectCategory"
       >
-        <text class="chip-mark" style="background: {{item.color}};">{{item.iconLabel}}</text>
+        <view class="chip-mark" style="background: {{item.iconPath ? '#edf1f4' : item.color}};">
+          <image wx:if="{{item.iconPath}}" class="chip-icon" src="{{item.iconPath}}" mode="aspectFit" />
+          <text wx:else>{{item.iconLabel}}</text>
+        </view>
         <text>{{item.name}}</text>
       </button>
     </view>
@@ -80,31 +82,6 @@
     <button class="save-checkin" bindtap="onSaveCheckin">
       {{editingRecordId ? '更新打卡' : '保存打卡'}}
     </button>
-  </view>
-
-  <view class="today-records">
-    <view class="section-heading">
-      <text>当天记录</text>
-      <text>{{todayRecords.length}} 次</text>
-    </view>
-
-    <view wx:if="{{todayRecords.length}}" class="record-list">
-      <view wx:for="{{todayRecords}}" wx:key="id" class="record-row">
-        <button class="record-tap" data-id="{{item.id}}" bindtap="onEditRecord">
-          <view class="record-icon" style="background: {{item.color}};">{{item.iconLabel}}</view>
-          <view class="record-main">
-            <text class="record-name">{{item.categoryName}}</text>
-            <text class="record-meta">{{item.timeRange}}</text>
-          </view>
-          <text class="record-duration">{{item.durationMinutes}}min</text>
-        </button>
-        <button class="delete-record" data-id="{{item.id}}" bindtap="onDeleteRecord">删</button>
-      </view>
-    </view>
-
-    <view wx:else class="empty-state">
-      <text>这一天还没有记录，保存一次运动开始积累月历。</text>
-    </view>
   </view>
 
   <view class="bottom-nav">

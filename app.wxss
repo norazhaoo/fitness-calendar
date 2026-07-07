@@ -19,6 +19,10 @@ button {
   padding: 0;
   margin: 0;
   line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   background: transparent;
 }
 
@@ -37,11 +41,15 @@ button::after {
   top: 0;
   z-index: 10;
   height: 96rpx;
+  height: calc(96rpx + constant(safe-area-inset-top));
+  height: calc(96rpx + env(safe-area-inset-top));
   margin: 0 -32rpx;
   padding: 0 32rpx;
+  padding: constant(safe-area-inset-top) 32rpx 0;
+  padding: env(safe-area-inset-top) 32rpx 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   background: #f7f9fb;
   box-shadow: 0 8rpx 24rpx rgba(76, 91, 113, 0.08);
 }
@@ -69,19 +77,6 @@ button::after {
   color: #4c5b71;
   font-size: 44rpx;
   line-height: 56rpx;
-  font-weight: 800;
-}
-
-.avatar {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 999rpx;
-  border: 2rpx solid #c4c6cd;
-  background: #d2e1f7;
-  color: #38485d;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-weight: 800;
 }
 

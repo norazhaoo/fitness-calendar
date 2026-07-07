@@ -1,6 +1,7 @@
 const { EXERCISE_CATEGORIES } = require('../../utils/exercises');
 const { formatDateLabel, formatTime, parseDateTime, toDateKey } = require('../../utils/date');
-const { addRecord, deleteRecord, getRecordsForDate, updateRecord } = require('../../utils/records');
+const { getCustomNavBarStyle } = require('../../utils/navigation');
+const { addRecord, updateRecord } = require('../../utils/records');
 
 function getAppState() {
   const app = getApp();
@@ -21,6 +22,7 @@ function withOffset(date, minutes) {
 Page({
   data: {
     activeTab: 'log',
+    navBarStyle: '',
     categories: EXERCISE_CATEGORIES,
     activeCategoryId: 'run',
     customCategoryName: '',
@@ -30,35 +32,24 @@ Page({
     endTimeValue: '',
     durationMinutes: 45,
     note: '',
-    editingRecordId: '',
-    todayRecords: []
+    editingRecordId: ''
   },
 
-  onLoad() {
+  onLoad(options = {}) {
     const end = new Date();
     const start = withOffset(end, -45);
-    const selectedDateKey = toDateKey(end);
+    const selectedDateKey = options.date || toDateKey(end);
     this.setData({
       selectedDateKey,
       selectedDateLabel: formatDateLabel(selectedDateKey),
       startTimeValue: formatTime(start),
-      endTimeValue: formatTime(end)
+      endTimeValue: formatTime(end),
+      navBarStyle: getCustomNavBarStyle()
     });
-    this.refreshTodayRecords();
-  },
 
-  onShow() {
-    if (this.data.selectedDateKey) {
-      this.refreshTodayRecords();
+    if (options.recordId && this.loadRecordForEdit(options.recordId)) {
+      return;
     }
-  },
-
-  refreshTodayRecords() {
-    const state = getAppState();
-    this.setData({
-      selectedDateLabel: formatDateLabel(this.data.selectedDateKey),
-      todayRecords: getRecordsForDate(state.records || [], this.data.selectedDateKey)
-    });
   },
 
   onSelectCategory(event) {
@@ -71,8 +62,10 @@ Page({
   },
 
   onDateChange(event) {
-    this.setData({ selectedDateKey: event.detail.value });
-    this.refreshTodayRecords();
+    this.setData({
+      selectedDateKey: event.detail.value,
+      selectedDateLabel: formatDateLabel(event.detail.value)
+    });
   },
 
   onStartTimeChange(event) {
@@ -142,7 +135,6 @@ Page({
         note: '',
         editingRecordId: ''
       });
-      this.refreshTodayRecords();
       wx.showToast({ title: '已保存', icon: 'success' });
       wx.redirectTo({ url: `/pages/home/home?view=month&date=${savedDateKey}` });
     } catch (error) {
@@ -150,11 +142,10 @@ Page({
     }
   },
 
-  onEditRecord(event) {
-    const id = event.currentTarget.dataset.id;
+  loadRecordForEdit(id) {
     const state = getAppState();
     const record = (state.records || []).find(item => item.id === id);
-    if (!record) return;
+    if (!record) return false;
 
     this.setData({
       editingRecordId: record.id,
@@ -167,28 +158,7 @@ Page({
       durationMinutes: record.durationMinutes,
       note: record.note || ''
     });
-  },
-
-  onDeleteRecord(event) {
-    const id = event.currentTarget.dataset.id;
-    const remove = () => {
-      const state = getAppState();
-      setAppState(deleteRecord(state, id));
-      this.refreshTodayRecords();
-      wx.showToast({ title: '已删除', icon: 'success' });
-    };
-
-    if (wx.showModal) {
-      wx.showModal({
-        title: '删除记录',
-        content: '确认删除这条运动记录？',
-        success: result => {
-          if (result.confirm) remove();
-        }
-      });
-    } else {
-      remove();
-    }
+    return true;
   },
 
   goHome() {

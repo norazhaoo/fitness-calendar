@@ -1,28 +1,27 @@
 <view class="page-shell home-page">
-  <view class="app-bar">
+  <view class="app-bar" style="{{navBarStyle}}">
     <view class="brand-row">
       <button class="icon-button" aria-label="菜单">≡</button>
       <text class="brand-title">Vitality</text>
     </view>
-    <view class="avatar" aria-label="个人头像">V</view>
   </view>
 
   <view class="hero-copy">
-    <text class="page-title">首页-月度概览</text>
-    <text class="page-subtitle">{{monthLabel}} Activity Review</text>
+    <text class="page-title">{{pageTitle}}</text>
+    <text class="page-subtitle">{{overviewSubtitle}}</text>
   </view>
 
   <view class="summary-grid">
     <view class="summary-card">
-      <text class="summary-value">{{monthSummary.totalWorkouts}}</text>
+      <text class="summary-value">{{overviewSummary.totalWorkouts}}</text>
       <text class="summary-label">Workouts</text>
     </view>
     <view class="summary-card">
-      <text class="summary-value">{{monthSummary.totalMinutes}}</text>
+      <text class="summary-value">{{overviewSummary.totalMinutes}}</text>
       <text class="summary-label">Minutes</text>
     </view>
     <view class="summary-card">
-      <text class="summary-value summary-favorite">{{monthSummary.favoriteCategoryName}}</text>
+      <text class="summary-value summary-favorite">{{overviewSummary.favoriteCategoryName}}</text>
       <text class="summary-label">Favorite</text>
     </view>
   </view>
@@ -40,26 +39,37 @@
   </view>
 
   <view class="insight-card">
-    <view>
+    <view class="insight-copy">
       <text class="insight-title">{{viewInsight.title}}</text>
       <text class="insight-desc">{{viewInsight.description}}</text>
     </view>
-    <text class="insight-pill">{{monthSummary.activeDays}} 天活跃</text>
+    <button
+      class="generate-poster-button"
+      loading="{{isPosterGenerating}}"
+      disabled="{{isPosterGenerating}}"
+      bindtap="onGeneratePoster"
+    >
+      <text wx:if="{{isPosterGenerating}}">生成中</text>
+      <text wx:else>生成海报</text>
+    </button>
   </view>
 
   <view wx:if="{{viewMode === 'day'}}" class="main-view day-view">
-    <view class="view-card">
+    <view wx:if="{{dayView.records.length}}" class="view-card">
       <view class="view-card-header">
         <view>
           <text class="view-title">{{dayView.title}}</text>
           <text class="view-subtitle">{{dayView.totalWorkouts}} 次 · {{dayView.totalMinutes}} 分钟</text>
         </view>
       </view>
-      <view wx:if="{{dayView.records.length}}" class="day-timeline">
+      <view class="day-timeline">
         <view wx:for="{{dayView.slots}}" wx:key="id" class="timeline-row">
           <text class="timeline-time">{{item.label}}</text>
           <view class="timeline-card">
-            <view class="record-icon" style="background: {{item.color}};">{{item.iconLabel}}</view>
+            <view class="record-icon" style="background: {{item.iconPath ? '#edf1f4' : item.color}};">
+              <image wx:if="{{item.iconPath}}" class="record-icon-image" src="{{item.iconPath}}" mode="aspectFit" />
+              <text wx:else>{{item.iconLabel}}</text>
+            </view>
             <view class="record-main">
               <text class="record-name">{{item.categoryName}}</text>
               <text class="record-meta">{{item.timeRange}}</text>
@@ -67,10 +77,6 @@
             <text class="record-duration">{{item.durationMinutes}}min</text>
           </view>
         </view>
-      </view>
-      <view wx:else class="empty-state">
-        <text>{{dayView.emptyText}}</text>
-        <button bindtap="goLog">去打卡</button>
       </view>
     </view>
   </view>
@@ -94,7 +100,8 @@
         >
           <text class="week-label">周{{item.dayLabel}}</text>
           <text class="week-number">{{item.dayNumber}}</text>
-          <text wx:if="{{item.recordCount}}" class="workout-dot">{{item.iconLabel}}</text>
+          <image wx:if="{{item.recordCount && item.iconPath}}" class="workout-icon" src="{{item.iconPath}}" mode="aspectFit" />
+          <text wx:elif="{{item.recordCount}}" class="workout-dot">{{item.iconLabel}}</text>
         </button>
       </view>
     </view>
@@ -140,58 +147,149 @@
         <button
           wx:for="{{week}}"
           wx:key="dateKey"
-          class="calendar-cell {{item.inMonth ? '' : 'is-muted'}} {{item.isToday ? 'is-today' : ''}} {{item.isSelected ? 'is-selected' : ''}} {{item.intensityClass}} {{item.stackClass}}"
+          class="calendar-cell {{item.recordCount ? 'has-record' : ''}} {{item.inMonth ? '' : 'is-muted'}} {{item.isToday ? 'is-today' : ''}} {{item.isSelected ? 'is-selected' : ''}} {{item.intensityClass}} {{item.stackClass}}"
           data-date="{{item.dateKey}}"
           bindtap="onSelectDate"
         >
-          <text class="day-number">{{item.dayNumber}}</text>
+          <text wx:if="{{!item.recordCount}}" class="day-number">{{item.dayNumber}}</text>
           <view wx:if="{{item.stackClass}}" class="calendar-stack">
             <view class="calendar-stack-layer layer-one"></view>
             <view class="calendar-stack-layer layer-two"></view>
           </view>
-          <text wx:if="{{item.recordCount}}" class="workout-dot {{item.isIconOverride ? 'is-manual' : ''}}">{{item.iconLabel}}</text>
+          <image wx:if="{{item.recordCount && item.iconPath}}" class="workout-icon {{item.isIconOverride ? 'is-manual' : ''}}" src="{{item.iconPath}}" mode="aspectFit" />
+          <text wx:elif="{{item.recordCount}}" class="workout-dot {{item.isIconOverride ? 'is-manual' : ''}}">{{item.iconLabel}}</text>
         </button>
       </view>
     </view>
   </view>
 
-  <view class="selected-day">
+  <view wx:if="{{viewMode === 'month' && selectedDayRecords.length}}" class="selected-day">
     <view class="section-heading">
       <text>{{selectedDateLabel}}记录</text>
       <text>{{selectedDayRecords.length}} 次</text>
     </view>
 
-    <view wx:if="{{selectedDayRecords.length}}" class="record-list">
-      <view wx:for="{{selectedDayRecords}}" wx:key="id" class="record-row {{item.isRepresentativeIcon ? 'is-representative' : ''}}">
-        <button
-          wx:if="{{item.canChooseRepresentativeIcon}}"
-          class="record-icon-wrap record-icon-button set-representative-icon"
+    <view class="record-list">
+      <view wx:for="{{selectedDayRecords}}" wx:key="id" class="record-swipe {{openSwipeRecordId === item.id && openSwipeAction === 'edit' ? 'is-edit-open' : ''}} {{openSwipeRecordId === item.id && openSwipeAction === 'delete' ? 'is-delete-open' : ''}}">
+        <button class="edit-record" data-id="{{item.id}}" data-action="swipe-edit" bindtap="onEditRecord">编辑</button>
+        <button class="delete-record" data-id="{{item.id}}" bindtap="onDeleteRecord">删除</button>
+        <view
+          class="record-row record-row-content {{item.isRepresentativeIcon ? 'is-representative' : ''}}"
           data-id="{{item.id}}"
-          data-date="{{item.dateKey}}"
-          bindtap="onChooseRepresentativeIcon"
-          aria-label="选择这个图标"
+          bindtap="onEditRecord"
+          bindtouchstart="onRecordTouchStart"
+          bindtouchend="onRecordTouchEnd"
         >
-          <view class="record-icon" style="background: {{item.color}};">{{item.iconLabel}}</view>
-        </button>
-        <view wx:else class="record-icon-wrap {{showRepresentativeActions && item.isRepresentativeIcon ? 'is-representative-icon' : ''}}">
-          <view class="record-icon" style="background: {{item.color}};">{{item.iconLabel}}</view>
-          <text wx:if="{{showRepresentativeActions && item.isRepresentativeIcon}}" class="representative-check">✓</text>
-        </view>
-        <view class="record-main">
-          <text class="record-name">{{item.categoryName}}</text>
-          <text class="record-meta">{{item.timeRange}}</text>
-        </view>
-        <view class="record-trailing">
-          <text class="record-duration">{{item.durationMinutes}}min</text>
+          <button
+            wx:if="{{item.canChooseRepresentativeIcon}}"
+            class="record-icon-wrap record-icon-button set-representative-icon"
+            data-id="{{item.id}}"
+            data-date="{{item.dateKey}}"
+            catchtap="onChooseRepresentativeIcon"
+            aria-label="选择这个图标"
+          >
+            <view class="record-icon" style="background: {{item.iconPath ? '#edf1f4' : item.color}};">
+              <image wx:if="{{item.iconPath}}" class="record-icon-image" src="{{item.iconPath}}" mode="aspectFit" />
+              <text wx:else>{{item.iconLabel}}</text>
+            </view>
+          </button>
+          <view wx:else class="record-icon-wrap {{showRepresentativeActions && item.isRepresentativeIcon ? 'is-representative-icon' : ''}}">
+            <view class="record-icon" style="background: {{item.iconPath ? '#edf1f4' : item.color}};">
+              <image wx:if="{{item.iconPath}}" class="record-icon-image" src="{{item.iconPath}}" mode="aspectFit" />
+              <text wx:else>{{item.iconLabel}}</text>
+            </view>
+            <text wx:if="{{showRepresentativeActions && item.isRepresentativeIcon}}" class="representative-check">✓</text>
+          </view>
+          <view class="record-main">
+            <text class="record-name">{{item.categoryName}}</text>
+            <text class="record-meta">{{item.timeRange}}</text>
+          </view>
+          <view class="record-trailing">
+            <text class="record-duration">{{item.durationMinutes}}min</text>
+          </view>
         </view>
       </view>
     </view>
+  </view>
 
-    <view wx:else class="empty-state">
-      <text>这一天还没有运动记录</text>
-      <button bindtap="goLog">去打卡</button>
+  <view wx:if="{{(viewMode === 'week' || viewMode === 'year') && rangeExerciseTotals.length}}" class="exercise-totals-card range-exercise-totals">
+    <view class="section-heading">
+      <text>{{rangeExerciseTotalsTitle}}</text>
+      <text>{{rangeExerciseTotals.length}} 类</text>
+    </view>
+
+    <view class="exercise-total-list">
+      <view wx:for="{{rangeExerciseTotals}}" wx:key="categoryName" class="exercise-total-row">
+        <view class="record-icon-wrap">
+          <view class="record-icon" style="background: {{item.iconPath ? '#edf1f4' : item.color}};">
+            <image wx:if="{{item.iconPath}}" class="record-icon-image" src="{{item.iconPath}}" mode="aspectFit" />
+            <text wx:else>{{item.iconLabel}}</text>
+          </view>
+        </view>
+        <view class="exercise-total-main">
+          <view class="exercise-total-header">
+            <text class="record-name">{{item.categoryName}}</text>
+            <text class="record-duration">{{item.totalMinutes}}min</text>
+          </view>
+          <view class="exercise-total-meta">
+            <text class="record-meta">{{item.recordCount}} 次</text>
+            <view class="exercise-total-track">
+              <view class="exercise-total-bar" style="width: {{item.progressPercent}}%;"></view>
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
+
+  <view wx:if="{{viewMode === 'month' && monthExerciseTotals.length}}" class="exercise-totals-card month-exercise-totals">
+    <view class="section-heading">
+      <text>本月运动累计</text>
+      <text>{{monthExerciseTotals.length}} 类</text>
+    </view>
+
+    <view class="exercise-total-list">
+      <view wx:for="{{monthExerciseTotals}}" wx:key="categoryName" class="exercise-total-row">
+        <view class="record-icon-wrap">
+          <view class="record-icon" style="background: {{item.iconPath ? '#edf1f4' : item.color}};">
+            <image wx:if="{{item.iconPath}}" class="record-icon-image" src="{{item.iconPath}}" mode="aspectFit" />
+            <text wx:else>{{item.iconLabel}}</text>
+          </view>
+        </view>
+        <view class="exercise-total-main">
+          <view class="exercise-total-header">
+            <text class="record-name">{{item.categoryName}}</text>
+            <text class="record-duration">{{item.totalMinutes}}min</text>
+          </view>
+          <view class="exercise-total-meta">
+            <text class="record-meta">{{item.recordCount}} 次</text>
+            <view class="exercise-total-track">
+              <view class="exercise-total-bar" style="width: {{item.progressPercent}}%;"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view
+    wx:if="{{showFloatingAdd}}"
+    class="floating-add-button"
+    hover-class="floating-add-button-pressed"
+    bindtap="onAddRecord"
+    aria-label="添加记录"
+    role="button"
+  >
+    <text class="floating-add-plus">+</text>
+  </view>
+
+  <canvas
+    class="poster-canvas"
+    canvas-id="posterCanvas"
+    id="posterCanvas"
+    width="750"
+    height="1334"
+  ></canvas>
 
   <view class="bottom-nav">
     <button class="bottom-nav-item active">
@@ -202,5 +300,16 @@
       <text class="bottom-nav-mark">+</text>
       <text>打卡</text>
     </button>
+  </view>
+
+  <view wx:if="{{showPosterPreview}}" class="poster-preview-modal">
+    <view class="poster-preview-backdrop" bindtap="onClosePosterPreview"></view>
+    <view class="poster-preview-panel">
+      <image class="poster-preview-image" src="{{posterPreviewPath}}" mode="aspectFit" />
+      <view class="poster-preview-actions">
+        <button class="close-poster-button" bindtap="onClosePosterPreview">关闭</button>
+        <button class="save-poster-button" bindtap="onSavePoster">保存到相册</button>
+      </view>
+    </view>
   </view>
 </view>

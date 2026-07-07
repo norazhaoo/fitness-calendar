@@ -36,6 +36,7 @@ function createExerciseRecord(input, now) {
     categoryName: display.categoryName,
     customCategoryName: String(input.customCategoryName || '').trim(),
     iconLabel: display.iconLabel,
+    iconPath: display.iconPath,
     color: display.color,
     startTime: start.toISOString(),
     endTime: end.toISOString(),
@@ -49,8 +50,12 @@ function createExerciseRecord(input, now) {
 }
 
 function normalizeRecord(record) {
+  const display = getCategoryDisplay(record);
   return {
     ...record,
+    iconLabel: record.iconLabel || display.iconLabel,
+    iconPath: record.iconPath || display.iconPath,
+    color: record.color || display.color,
     timeRange: formatTimeRange(record),
     dateKey: record.dateKey || toDateKey(record.startTime)
   };

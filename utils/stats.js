@@ -39,6 +39,7 @@ function summarizeMonth(records, year, monthIndex) {
         count: 0,
         totalMinutes: 0,
         iconLabel: record.iconLabel || (record.categoryName || '动').slice(0, 1),
+        iconPath: record.iconPath || '',
         categoryName: record.categoryName
       };
     }
@@ -84,10 +85,46 @@ function getStackClass(recordCount) {
   return '';
 }
 
+function buildExerciseTotals(scopedRecords) {
+  const totals = {};
+
+  for (const record of scopedRecords) {
+    const key = `${record.categoryId || 'custom'}:${record.categoryName || '运动'}`;
+    if (!totals[key]) {
+      totals[key] = {
+        categoryId: record.categoryId || '',
+        categoryName: record.categoryName || '运动',
+        iconLabel: record.iconLabel || (record.categoryName || '动').slice(0, 1),
+        iconPath: record.iconPath || '',
+        color: record.color || '#4c5b71',
+        recordCount: 0,
+        totalMinutes: 0
+      };
+    }
+    totals[key].recordCount += 1;
+    totals[key].totalMinutes += record.durationMinutes || 0;
+  }
+
+  const items = Object.values(totals).sort((a, b) => {
+    const minutesDiff = b.totalMinutes - a.totalMinutes;
+    if (minutesDiff !== 0) return minutesDiff;
+    const countDiff = b.recordCount - a.recordCount;
+    if (countDiff !== 0) return countDiff;
+    return a.categoryName.localeCompare(b.categoryName, 'zh-Hans-CN');
+  });
+  const maxMinutes = Math.max(...items.map(item => item.totalMinutes), 1);
+
+  return items.map(item => ({
+    ...item,
+    progressPercent: Math.max(8, Math.round((item.totalMinutes / maxMinutes) * 100))
+  }));
+}
+
 function buildCalendarView(records, year, monthIndex, selectedDateKey, today, calendarIconOverrides = {}) {
   const summary = summarizeMonth(records, year, monthIndex);
   const todayKey = toDateKey(today || new Date());
   const normalized = (records || []).map(normalizeRecord);
+  const monthRecords = recordsInMonth(normalized, year, monthIndex);
   const dates = getMonthCalendarDates(year, monthIndex);
   const cells = dates.map(date => {
     const dateKey = toDateKey(date);
@@ -106,6 +143,7 @@ function buildCalendarView(records, year, monthIndex, selectedDateKey, today, ca
       totalMinutes: day.totalMinutes || 0,
       primaryRecordId: primaryRecord ? primaryRecord.id : '',
       iconLabel: primaryRecord ? primaryRecord.iconLabel : '',
+      iconPath: primaryRecord ? primaryRecord.iconPath : '',
       categoryName: primaryRecord ? primaryRecord.categoryName : '',
       isIconOverride: Boolean(primaryRecord && primaryRecord.id === overrideRecordId),
       stackClass: getStackClass(recordCount),
@@ -121,6 +159,7 @@ function buildCalendarView(records, year, monthIndex, selectedDateKey, today, ca
   return {
     monthLabel: `${year}年${monthIndex + 1}月`,
     summary,
+    exerciseTotals: buildExerciseTotals(monthRecords),
     weeks
   };
 }
@@ -137,6 +176,7 @@ function buildDayView(records, selectedDateKey) {
       timeRange: record.timeRange,
       categoryName: record.categoryName,
       iconLabel: record.iconLabel,
+      iconPath: record.iconPath,
       durationMinutes: record.durationMinutes,
       color: record.color
     };
@@ -147,6 +187,8 @@ function buildDayView(records, selectedDateKey) {
     dateKey: selectedDateKey,
     totalWorkouts: dayRecords.length,
     totalMinutes,
+    activeDays: dayRecords.length ? 1 : 0,
+    exerciseTotals: buildExerciseTotals(dayRecords),
     records: dayRecords,
     slots,
     emptyText: '这一天还没有运动记录'
@@ -157,6 +199,10 @@ function buildWeekView(records, selectedDateKey, calendarIconOverrides = {}) {
   const selected = new Date(`${selectedDateKey}T12:00:00`);
   const range = getWeekRange(selected);
   const normalized = (records || []).map(normalizeRecord);
+  const weekRecords = normalized.filter(record => {
+    const date = new Date(record.startTime);
+    return date >= range.start && date <= range.end;
+  });
   const days = [];
 
   for (let index = 0; index < 7; index += 1) {
@@ -174,6 +220,7 @@ function buildWeekView(records, selectedDateKey, calendarIconOverrides = {}) {
       totalMinutes: dayRecords.reduce((sum, record) => sum + (record.durationMinutes || 0), 0),
       primaryRecordId: primaryRecord ? primaryRecord.id : '',
       iconLabel: primaryRecord ? primaryRecord.iconLabel : '',
+      iconPath: primaryRecord ? primaryRecord.iconPath : '',
       isIconOverride: Boolean(primaryRecord && primaryRecord.id === overrideRecordId),
       stackClass: getStackClass(dayRecords.length),
       intensityClass: getIntensityClass(dayRecords.length)
@@ -185,6 +232,8 @@ function buildWeekView(records, selectedDateKey, calendarIconOverrides = {}) {
     rangeLabel: `${formatDateLabel(toDateKey(range.start))} - ${formatDateLabel(toDateKey(range.end))}`,
     totalWorkouts: days.reduce((sum, day) => sum + day.recordCount, 0),
     totalMinutes: days.reduce((sum, day) => sum + day.totalMinutes, 0),
+    activeDays: days.filter(day => day.recordCount > 0).length,
+    exerciseTotals: buildExerciseTotals(weekRecords),
     days
   };
 }
@@ -229,6 +278,10 @@ function getLongestStreak(records) {
   return longest;
 }
 
+function getActiveDayCount(records) {
+  return new Set((records || []).map(record => record.dateKey || toDateKey(record.startTime))).size;
+}
+
 function buildYearView(records, year) {
   const yearRecords = getYearRecords(records, year);
   const months = buildMonthBars(records, year);
@@ -238,6 +291,8 @@ function buildYearView(records, year) {
     totalMinutes: yearRecords.reduce((sum, record) => sum + (record.durationMinutes || 0), 0),
     favoriteCategoryName: getFavoriteCategory(yearRecords),
     longestStreak: getLongestStreak(yearRecords),
+    activeDays: getActiveDayCount(yearRecords),
+    exerciseTotals: buildExerciseTotals(yearRecords),
     months
   };
 }
